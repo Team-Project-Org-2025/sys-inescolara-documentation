@@ -53,7 +53,7 @@ DashboardController::index()
 ## 2. Producción
 
 ### 2.1 Plantas
-**URL:** `/plantas` | **Controlador:** PlantsController | **Modelo:** Plant | **BD:** `plantas`
+**URL:** `/plantas` | **Controlador:** PlantasController | **Modelo:** Plant | **BD:** `plantas`
 
 Catálogo base del vivero. Cada planta pertenece a una especie y puede tener múltiples lotes.
 - CRUD completo con 7 columnas (imagen, nombre común, técnico, especie, stock, precio, acciones)

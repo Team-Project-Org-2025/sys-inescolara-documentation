@@ -32,7 +32,7 @@ class Plant extends Database
 
 ### Cómo se usa (en el controlador):
 ```php
-// En PlantsController.php:
+// En PlantasController.php:
 $plant = new Plant();           // Crear objeto (instanciar)
 $data = $plant->getAll();      // Llamar método del objeto
 $plant->add('Rosa', 'Rosa gallica'); // Llamar con parámetros

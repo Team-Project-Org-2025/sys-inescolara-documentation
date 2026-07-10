@@ -10,18 +10,22 @@ El sistema SYSINECOLARA está **funcionalmente completo** con 34 módulos operat
 
 ## Pendientes Críticos (Alta Prioridad)
 
-### 1. Configurar SMTP
-**Archivo:** `.env`
-**Impacto:** Recuperación de contraseña no funcional
-**Solución:** Configurar credenciales SMTP en variables de entorno:
-```
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=correo@inescolara.edu.mx
-SMTP_PASS=********
-SMTP_FROM=correo@inescolara.edu.mx
-SMTP_FROM_NAME=SYSINECOLARA
-```
+### 0. Bugs Conocidos en Producción (Render)
+Ver también `Documentación general de la estructura del código.md` → Bugs Conocidos.
+
+- **🐛 Password Recovery** — Link expirado en Render. Fix aplicado (PHP time), pendiente de probar.
+- **🐛 Tabla Usuarios vacía** — JOIN hardcodeado a `sysinescolara.trabajadores`. Si la BD de Render tiene otro nombre, no funciona.
+- **🐛 DataTables sin datos** — Probable schema mismatch entre BD local y Render.
+
+### 1. SMTP / Password Recovery en Render
+**Estado:** Parcialmente resuelto.
+**Archivo:** `.env`, `app/models/PasswordReset.php`
+**Impacto:** El correo de recuperación se envía, pero el link aparece como "expirado" inmediatamente.
+**Qué se hizo:**
+- Mailer configurado con Resend API (`SMTP_USER=resend` + API key). Render bloquea SMTP 587.
+- `validateToken()` y `deleteExpiredTokens()` cambiados de MySQL `NOW()` a parámetro `:now` con hora de PHP.
+- Se agregó `debugToken()` para diagnosticar.
+**Pendiente:** Probar en Render y revisar logs. Ver rama `fix/mailer-smtp-error`.
 
 ### 2. Migrar BD Definitiva
 **Archivos:** `sysinescolara_definitiva.sql`
@@ -33,11 +37,13 @@ SMTP_FROM_NAME=SYSINECOLARA
 4. Probar módulos afectados (Compras con FKs, Recolección con activo, etc.)
 
 ### 3. Push a GitHub
-**Comandos:**
+**Estado:** Resuelto.
+**Solución:** Se cambió el remote a HTTPS:
 ```bash
-git push origin main
+git remote set-url origin https://github.com/Team-Project-Org-2025/sys-inescolara.git
 ```
-**Bloqueante:** SSH key no configurada en esta máquina. El remoto usa `git@github.com:`.
+**Nota:** Cada push requiere usuario/contraseña (token de acceso personal de GitHub).
+**Ramas:** `main`, `develop`, `fix/revert-dbname-trycatch`, `fix/mailer-smtp-error`.
 
 ---
 

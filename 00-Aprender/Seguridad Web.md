@@ -402,4 +402,86 @@ $password = getenv('DB_PASSWORD') ?: '';
 
 ---
 
+## Bonus: La Clase Auth (app/helpers/Auth.php)
+
+El helper `Auth` es la clase central de seguridad. Todos los controladores la usan indirectamente a través de `checkModuleAuth()` y `checkPermisoOrFail()`.
+
+### Métodos estáticos de Auth
+
+```php
+Auth::check()           // ¿Hay sesión activa? (existe $_SESSION['user_id'])
+Auth::id()              // ID del usuario logueado
+Auth::name()            // Nombre del usuario
+Auth::email()           // Email del usuario
+Auth::roleId()          // ID del rol (1=admin)
+Auth::isAdmin()         // ¿Es rol_id === 1?
+Auth::permisos()        // Array de códigos de permiso
+Auth::hasPermiso('codigo')  // ¿Tiene un permiso específico?
+Auth::hasModuleAccess('modulo', 'accion')  // ¿Tiene acceso a módulo+acción?
+Auth::attempt(email, pass)  // Intentar login (carga sesión si OK)
+Auth::logout()          // Destruir sesión y cookie
+```
+
+### Cómo se cargan los permisos en sesión
+
+```php
+// En Auth::attempt() después de autenticar:
+Auth::set([
+    'user_id'       => $user['id'],
+    'user_nombre'   => $user['nombre_usuario'],
+    'user_email'    => $user['correo_electronico'],
+    'user_avatar'   => $user['avatar'],
+    'user_rol_id'   => $user['rol_id'],
+    'user_permisos' => $userModel->getRolePermissions(rol_id, user_id),
+    // ↑ Esto consulta rol_permisos + usuario_permisos
+]);
+```
+
+### Cómo se verifica un permiso
+
+```php
+// checkPermisoOrFail('ver_plantas') internamente hace:
+Auth::isAdmin()          // Admin pasa todo
+    ?:                   // Si no es admin:
+Auth::hasPermiso('ver_plantas')  // in_array('ver_plantas', $_SESSION['user_permisos'])
+    ?:                   // Si no tiene el permiso:
+jsonResponse(['success' => false, 'message' => 'No tienes permiso...'], 403);
+```
+
+---
+
+## Bonus: La Clase Csrf (app/helpers/Csrf.php)
+
+Protege contra **Cross-Site Request Forgery** (peticiones falsas de otros sitios).
+
+```php
+Csrf::generate()   // Crea un token aleatorio de 64 caracteres y lo guarda en $_SESSION
+Csrf::validate(token)  // Compara el token recibido con el de sesión (timeout-attack safe)
+Csrf::render()     // Genera: <input type="hidden" name="_csrf_token" value="...">
+```
+
+### ¿Dónde se usa?
+
+```php
+// En controller_helpers.php:
+function checkCsrf(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;  // Solo en POST
+    if (isAjaxRequest()) return;                         // No en AJAX (manejo manual)
+    $data = getRequestData();
+    $token = $data['_csrf_token'] ?? '';
+    Csrf::validate($token);  // 419 si es inválido
+}
+
+// En el formulario HTML (si no es AJAX):
+<form method="POST">
+    <?= Csrf::render() ?>  <!-- Renderiza el hidden input -->
+    ...
+</form>
+```
+
+> ⚠️ **Estado actual:** `checkCsrf()` solo se aplica en formularios no-AJAX. Las peticiones AJAX aún no tienen CSRF protection integrada. Es una mejora pendiente (Fase 6).
+
+---
+
 > **Siguiente paso:** [[Arquitectura del Sistema]] — cómo todo esto se organiza en MVC.

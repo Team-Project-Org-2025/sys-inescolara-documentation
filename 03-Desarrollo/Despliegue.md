@@ -124,13 +124,23 @@ define('APP_ENV', getenv('APP_ENV') ?: 'production'); // development | productio
 
 ### 5. Configurar SMTP (en `.env` o `config.php`)
 
+Render **bloquea** SMTP tradicional (puerto 587). Se usa **Resend API** como relay.
+
 ```php
-define('SMTP_HOST', getenv('SMTP_HOST') ?: '');
-define('SMTP_PORT', getenv('SMTP_PORT') ?: 587);
 define('SMTP_USER', getenv('SMTP_USER') ?: '');
 define('SMTP_PASS', getenv('SMTP_PASS') ?: '');
 define('SMTP_FROM', getenv('SMTP_FROM') ?: '');
 define('SMTP_FROM_NAME', 'SYSINECOLARA');
+```
+
+No se necesita `SMTP_HOST` ni `SMTP_PORT` — PHPMailer detecta `SMTP_USER=resend` y configura automáticamente relay hacia Resend (host `smtp.resend.com`, puerto 465 SSL).
+
+Valores para `.env` en Render:
+```
+SMTP_USER=resend
+SMTP_PASS=re_dg8G7ZZF_KTK4ep1EpfErSnKxmgdXdwR4
+SMTP_FROM=sysinescolara@nokx1z.dev
+SMTP_FROM_NAME=SYSINECOLARA
 ```
 
 ### 6. Permisos de Archivos (Linux)
@@ -156,16 +166,17 @@ chmod 644 index.php .htaccess app/config/config.php
    - **Root Directory:** `/`
 4. Variables de entorno necesarias:
    ```
-   APP_ENV=production
-   APP_URL=https://sys-inescolara.onrender.com
-   DB_HOST=<render-db-host>
-   DB_NAME=sysinescolara
-   DB_USER=<db-user>
-   DB_PASS=<db-password>
-   SMTP_HOST=...
-   SMTP_PORT=...
-   SMTP_USER=...
-   SMTP_PASS=...
+    APP_ENV=production
+    APP_URL=https://sys-inescolara.onrender.com
+    DB_HOST=<render-db-host>
+    DB_NAME=sysinescolara
+    DB_USER=<db-user>
+    DB_PASS=<db-password>
+    SMTP_USER=resend
+    SMTP_PASS=re_dg8G7ZZF_KTK4ep1EpfErSnKxmgdXdwR4
+    SMTP_FROM=sysinescolara@nokx1z.dev
+    SMTP_FROM_NAME=SYSINECOLARA
+    # NOTA: No se necesita SMTP_HOST/SMTP_PORT/SMTP_ENCRYPTION
    ```
 
 ### PostgreSQL (Render)

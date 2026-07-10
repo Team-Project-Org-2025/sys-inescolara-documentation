@@ -96,7 +96,7 @@ private function loadController(): void
     // 1. Construye nombre de archivo
     $controllerFile = ROOT_PATH . "app/controllers/"
         . ucfirst($this->controllerName) . "Controller.php";
-    // Ej: "app/controllers/PlantsController.php"
+    // Ej: "app/controllers/PlantasController.php"
 
     // 2. Verifica que el archivo existe
     if (!file_exists($controllerFile)) {
@@ -193,7 +193,7 @@ echo ucfirst("auditlog"); // "Auditlog"
 | URL | Archivo a buscar |
 |-----|-----------------|
 | `/` | PublicController.php |
-| `/plantas` | PlantsController.php |
+| `/plantas` | PlantasController.php |
 | `/lotes` | BatchesController.php (lote → sanitize → lote → ucfirst → Lote → LoteController.php? ¡ERROR!) |
 
 > **Nota importante:** La tabla de controladores usa nombres diferentes a las tablas. Ej: tabla `lote` → controlador `BatchesController`. Esto se debe a que los URLs se definieron en inglés mientras las tablas están en español. El mapeo es manual.
@@ -202,7 +202,7 @@ echo ucfirst("auditlog"); // "Auditlog"
 
 | URL | Controller | Nombre archivo |
 |-----|-----------|---------------|
-| plantas | Plants | PlantsController.php |
+| plantas | Plants | PlantasController.php |
 | lotes | Batches | BatchesController.php |
 | insumos | Supplies | SuppliesController.php |
 | herramientas | Tools | ToolsController.php |

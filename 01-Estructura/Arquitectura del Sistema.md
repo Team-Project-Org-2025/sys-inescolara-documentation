@@ -24,13 +24,13 @@ El sistema implementa un patrón **MVC nativo** sin frameworks externos. Cada m�
    - Detecta subcarpeta base (/sys-inescolara/)
    - parseUrl(): ["plantas", "editar", "5"]
    - sanitize(): "plantas" (limpia guiones)
-   - Busca: ucfirst("plantas") . "Controller.php" = "PlantsController.php"
+   - Busca: ucfirst("plantas") . "Controller.php" = "PlantasController.php"
                         ↓
-4. Carga PlantsController.php
-   - Busca clase PlantsController (namespace)
+4. Carga PlantasController.php
+   - Busca clase PlantasController (namespace)
    - Si no existe → función global "editar"
                         ↓
-5. Ejecuta PlantsController::editar() o función editar()
+5. Ejecuta PlantasController::editar() o función editar()
                         ↓
 6. Modelo: Plant::getById(5)
                         ↓
@@ -73,8 +73,8 @@ class FrontController {
 | URL | Controller | Action | Archivo Buscado |
 |-----|-----------|--------|----------------|
 | `/` | public | home | PublicController.php |
-| `/plantas` | plantas | index | PlantsController.php |
-| `/plantas/add` | plantas | add_ajax | PlantsController.php |
+| `/plantas` | plantas | index | PlantasController.php |
+| `/plantas/add` | plantas | add_ajax | PlantasController.php |
 | `/auditlog` | auditlog | index | AuditlogController.php |
 | `/unit-measures` | unitmeasures | index | UnitmeasuresController.php |
 
@@ -101,7 +101,7 @@ A diferencia de la mayoría de proyectos MVC que usan clases, **todos los contro
 
 ```php
 // En vez de:
-class PlantsController {
+class PlantasController {
     public function index() { ... }
     public function add_ajax() { ... }
 }
@@ -127,7 +127,7 @@ function add_ajax() { ... }
 
 ```php
 <?php
-// app/controllers/PlantsController.php
+// app/controllers/PlantasController.php
 
 function index() {
     checkModuleAuth();           // 1. Verificar autenticación
@@ -358,6 +358,91 @@ class ValidationHelper {
     }
 }
 ```
+
+---
+
+## Estructura Completa del Proyecto
+
+```
+sys-inescolara/
+├── .env                     ← Variables de entorno (no se sube a git)
+├── .env.example             ← Plantilla con valores por defecto
+├── index.php                ← Punto de entrada (define constantes, carga autoload, inicia FrontController)
+├── .htaccess                ← RewriteRule: todo a index.php
+├── composer.json            ← Dependencias: dompdf, phpmailer
+├── dockerfile               ← Imagen PHP 8.2 Apache para Render
+├── docker-compose.yml       ← PHP + MySQL 8.0 + phpMyAdmin
+│
+├── app/
+│   ├── config/
+│   │   └── config.php       ← Constantes del sistema (BASE_URL, DB, SMTP)
+│   ├── controllers/
+│   │   ├── FrontController.php  ← Punto único de entrada, parsea URLs, carga controladores
+│   │   ├── controller_helpers.php ← Funciones globales (jsonResponse, checkPermisoOrFail, etc.)
+│   │   ├── PlantasController.php, ComprasController.php, ...  ← 35 controladores
+│   ├── models/
+│   │   ├── Planta.php, Compra.php, Usuario.php, ...  ← 33 modelos
+│   ├── views/
+│   │   └── dashboard/       ← Vistas de cada módulo
+│   ├── core/
+│   │   └── Database.php     ← Clase abstracta con conexión PDO a dual BD
+│   ├── helpers/
+│   │   ├── Auth.php         ← Clase Auth (check, permisos, login, logout)
+│   │   ├── Csrf.php         ← Protección CSRF (generar, validar, render)
+│   │   ├── env_loader.php   ← Carga .env a putenv/$_ENV/$_SERVER
+│   ├── interfaces/
+│   │   ├── ReadableInterface.php   ← getAll, getById, getLastInsertId
+│   │   └── DeletableInterface.php  ← delete, exists, restore
+│   ├── traits/
+│   │   └── ValidationTrait.php     ← Validación reutilizable para modelos
+│   └── services/            ← (Reservado para futura capa de servicios)
+│
+├── public/
+│   └── assets/
+│       ├── css/             ← Estilos personalizados
+│       ├── js/
+│       │   └── dashboard/   ← 28+ archivos JS (uno por módulo)
+│       └── uploads/         ← Imágenes subidas (plantas, etc.)
+│
+├── vendor/                  ← Composer (dompdf, phpmailer)
+└── sql/
+    └── sysinescolara_definitiva.sql  ← Esquema completo de BD
+```
+
+### env_loader.php — Carga del .env
+
+El archivo `.env` se carga al inicio para que Database.php pueda usar `getenv()`:
+
+```php
+// app/helpers/env_loader.php (31 líneas)
+function loadEnvFile(string $envFile = null): void
+{
+    if ($envFile === null) {
+        $envFile = dirname(__DIR__, 2) . '/.env'; // raíz del proyecto
+    }
+
+    if (!file_exists($envFile)) return;
+
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || strpos($line, '#') === 0) continue; // ignorar comentarios
+        if (strpos($line, '=') === false) continue;
+
+        [$key, $value] = explode('=', $line, 2);
+        $key = trim($key);
+        $value = trim($value);
+        $value = trim($value, '"\'');
+        
+        putenv("$key=$value");   // Accesible vía getenv()
+        $_ENV[$key] = $value;    // Accesible vía $_ENV
+        $_SERVER[$key] = $value; // Accesible vía $_SERVER
+    }
+}
+```
+
+> **Nota:** En Render no hay archivo `.env` — las variables se configuran en el Dashboard de Render (Environment Variables). `getenv()` funciona igual en ambos casos.
 
 ---
 

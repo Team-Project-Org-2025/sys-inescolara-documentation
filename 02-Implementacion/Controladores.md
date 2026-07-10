@@ -12,7 +12,7 @@ Cada controlador es un archivo PHP con **funciones globales** (no clases). No se
 app/controllers/
 ├── controller_helpers.php   ← Helper compartido (jsonResponse, auth, permisos)
 ├── FrontController.php      ← Punto de entrada único (clase con namespace)
-├── PlantsController.php     ← CRUD típico
+├── PlantasController.php     ← CRUD típico
 ├── ComprasController.php    ← Transaccional
 ├── VentasController.php     ← POS + PDF
 ├── LoginController.php      ← Autenticación
@@ -1142,9 +1142,9 @@ Cada controlador del sistema llama a `AuditLog::record()` en sus operaciones cr�
 
 | Controlador | Acción | Llamada |
 |-------------|--------|---------|
-| PlantsController | CREATE | `AuditLog::record('CREATE', 'plantas', $newId, null, $data)` |
-| PlantsController | UPDATE | `AuditLog::record('UPDATE', 'plantas', $id, $oldData, $newData)` |
-| PlantsController | DELETE | `AuditLog::record('DEACTIVATE', 'plantas', $id, $oldData, null)` |
+| PlantasController | CREATE | `AuditLog::record('CREATE', 'plantas', $newId, null, $data)` |
+| PlantasController | UPDATE | `AuditLog::record('UPDATE', 'plantas', $id, $oldData, $newData)` |
+| PlantasController | DELETE | `AuditLog::record('DEACTIVATE', 'plantas', $id, $oldData, null)` |
 | LoginController | LOGIN | `AuditLog::record('LOGIN', 'usuarios', $userId, null, $data)` |
 | LoginController | LOGOUT | `AuditLog::record('LOGOUT', 'usuarios', $userId, null, null)` |
 | ComprasController | CREATE | `AuditLog::record('CREATE', 'compra', $nuevoId, null, $data)` |
@@ -1443,7 +1443,7 @@ Actualmente el sistema de notificaciones está **implementado pero no integrado*
 
 | Archivo | Modelo | URL | Acciones | Permisos | Tablas BD |
 |---------|--------|-----|----------|----------|-----------|
-| `PlantsController.php` | Plant | /plantas | get, add, edit, delete | PLANTAS_VIEW/CREATE/EDIT/DELETE | plantas |
+| `PlantasController.php` | Plant | /plantas | get, add, edit, delete | PLANTAS_VIEW/CREATE/EDIT/DELETE | plantas |
 | `SpeciesController.php` | Species | /especies | get, add, edit, delete | — | especie |
 | `BatchesController.php` | Batch | /lotes | get, add, edit, delete | — | lote |
 | `SuppliesController.php` | Supplies | /insumos | get, add, edit, delete | — | insumo |
@@ -1563,7 +1563,7 @@ FrontController.parseUrl()
   → detecta URL: /plantas
   → sanitize("plantas") = "plantas"
   → ucfirst("plantas") = "Plantas"
-  → require "PlantsController.php"
+  → require "PlantasController.php"
   → busca función index() → la encuentra
   → index()
     → checkModuleAuth()          ← helper

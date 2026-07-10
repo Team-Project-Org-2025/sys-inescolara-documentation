@@ -218,7 +218,7 @@ $('#addPlantForm').on('submit', function (e) {
 
 ### Cómo se recibe del lado del servidor (PHP):
 ```php
-// En PlantsController.php:
+// En PlantasController.php:
 function add_ajax(): void {
     checkModuleAuth();
     checkPermisoOrFail('PLANTAS_CREATE');
